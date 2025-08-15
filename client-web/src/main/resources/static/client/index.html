@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>Client Console</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+  th, td { border: 1px solid #ddd; padding: 8px; }
+  th { background: #f5f5f5; }
+  .row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  input, button { padding: 6px 10px; }
+</style>
+<body>
+  <h1>Network Client Console</h1>
+
+  <div class="row">
+    <button onclick="load()">Reload</button>
+    <input id="name" placeholder="Client name (e.g., Client1#0)">
+    <input id="msg" placeholder="Payload to send">
+    <button onclick="connect()">Connect</button>
+    <button onclick="send()">Send</button>
+    <button onclick="disconnect()">Disconnect</button>
+  </div>
+
+  <p>Open: <code>/client/</code> (this page). API base: <code>/api/clients</code></p>
+
+  <table id="tbl">
+    <thead><tr>
+      <th>Name</th><th>Enabled</th><th>Protocol</th><th>IP</th><th>Port</th><th>Connected?</th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+
+<script>
+async function load() {
+  const res = await fetch('/api/clients');
+  const data = await res.json();
+  const tbody = document.querySelector('#tbl tbody');
+  tbody.innerHTML = '';
+  data.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.name}</td><td>${r.enabled}</td><td>${r.protocol}</td>
+                    <td>${r.ip}</td><td>${r.port}</td><td>${r.connected}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+async function connect() {
+  const name = document.getElementById('name').value.trim();
+  if (!name) return alert('name required');
+  await fetch('/api/clients/connect', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name})});
+  load();
+}
+async function disconnect() {
+  const name = document.getElementById('name').value.trim();
+  if (!name) return alert('name required');
+  await fetch('/api/clients/disconnect', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name})});
+  load();
+}
+async function send() {
+  const name = document.getElementById('name').value.trim();
+  const payload = document.getElementById('msg').value ?? '';
+  if (!name) return alert('name required');
+  await fetch('/api/clients/send', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, payload})});
+}
+load();
+
+setInterval(load, 3000);
+
+</script>
+</body>
+</html>

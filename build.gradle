@@ -1,0 +1,18 @@
+plugins { id 'java' }
+
+allprojects {
+    group = 'com.practice'
+    version = '0.1.0'
+    repositories { mavenCentral() }
+}
+
+subprojects {
+    apply plugin: 'java'
+    java {
+        toolchain { languageVersion = JavaLanguageVersion.of(17) }
+        // もし 8 系互換にしたいなら:
+        // sourceCompatibility = JavaVersion.VERSION_17
+        // targetCompatibility = JavaVersion.VERSION_17
+    }
+    tasks.withType(Test).configureEach { useJUnitPlatform() }
+}

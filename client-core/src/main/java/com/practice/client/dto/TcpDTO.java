@@ -1,0 +1,7 @@
+package com.practice.client.dto;
+
+public class TcpDTO extends AbstractDTO<String> {
+    String data;
+    @Override public void setDTO(String data) { this.data = data; }
+    @Override public String getDTO() { return this.data; }
+}
